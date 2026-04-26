@@ -1,0 +1,338 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', 'Roboto', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #e9ecf3;
+}
+
+/* Custom scrollbar using your theme colors */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #d6d9df;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #8f9192;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3d766d;
+}
+
+/* Smooth transitions */
+.MuiCard-root,
+.MuiPaper-root,
+.MuiButton-root {
+  transition: all 0.2s ease-in-out;
+}
+
+.MuiCard-root:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* Typography - ensure all text uses theme colors */
+.MuiTypography-root {
+  color: #000000;
+}
+
+.MuiTypography-colorTextSecondary {
+  color: #a2b1ba;
+}
+
+/* Links */
+a {
+  text-decoration: none;
+  color: #3d766d;
+}
+
+a:hover {
+  color: #2d5c54;
+}
+
+/* Buttons */
+.MuiButton-containedPrimary {
+  background-color: #3d766d;
+}
+
+.MuiButton-containedPrimary:hover {
+  background-color: #2d5c54;
+}
+
+.MuiButton-containedSecondary {
+  background-color: #8f9192;
+}
+
+.MuiButton-containedSecondary:hover {
+  background-color: #7a7b7c;
+}
+
+/* Data Grid styling */
+.MuiDataGrid-root .MuiDataGrid-cell {
+  color: #000000;
+}
+
+.MuiDataGrid-root .MuiDataGrid-columnHeaders {
+  background-color: #d6d9df;
+  color: #000000;
+}
+
+/* Cards and Paper */
+.MuiCard-root,
+.MuiPaper-root {
+  background-color: #ffffff;
+  border: 1px solid #bdc2c7;
+}
+
+/* Input fields */
+.MuiInputBase-root {
+  color: #000000;
+}
+
+.MuiInputLabel-root {
+  color: #8f9192;
+}
+
+.MuiInputLabel-root.Mui-focused {
+  color: #3d766d;
+}
+
+.MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
+  border-color: #bdc2c7;
+}
+
+.MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: #3d766d;
+}
+
+/* Chips */
+.MuiChip-root {
+  background-color: #f0f3f5;
+  color: #000000;
+}
+
+.MuiChip-colorPrimary {
+  background-color: #3d766d;
+  color: #ffffff;
+}
+
+/* Tabs */
+.MuiTab-root {
+  color: #8f9192;
+}
+
+.MuiTab-root.Mui-selected {
+  color: #3d766d;
+}
+
+.MuiTabs-indicator {
+  background-color: #3d766d;
+}
+
+/* Alerts */
+.MuiAlert-standardSuccess {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.MuiAlert-standardError {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.MuiAlert-standardWarning {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.MuiAlert-standardInfo {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+
+/* Remove outline from focused elements */
+.MuiButton-root:focus,
+.MuiIconButton-root:focus {
+  outline: none;
+}
+
+/* Loading spinner */
+.MuiCircularProgress-root {
+  color: #3d766d;
+}
+
+/* Dividers */
+.MuiDivider-root {
+  background-color: #bdc2c7;
+}
+
+/* List items */
+.MuiListItem-root:hover {
+  background-color: #f0f3f5;
+}
+
+/* Select dropdown */
+.MuiSelect-select {
+  color: #000000;
+}
+
+.MuiMenuItem-root {
+  color: #000000;
+}
+
+.MuiMenuItem-root.Mui-selected {
+  background-color: #d6d9df;
+}
+
+/* Tooltip */
+.MuiTooltip-tooltip {
+  background-color: #1e293b;
+  color: #ffffff;
+}
+
+/* Dialogs */
+.MuiDialog-paper {
+  background-color: #ffffff;
+  border-radius: 12px;
+}
+
+.MuiDialogTitle-root {
+  background-color: #3d766d;
+  color: #ffffff;
+}
+
+/* Snackbar */
+.MuiAlert-filledSuccess {
+  background-color: #4caf50;
+}
+
+.MuiAlert-filledError {
+  background-color: #f44336;
+}
+
+.MuiAlert-filledWarning {
+  background-color: #ff9800;
+}
+
+.MuiAlert-filledInfo {
+  background-color: #2196f3;
+}
+
+/* Table styles */
+.MuiTable-root {
+  background-color: #ffffff;
+}
+
+.MuiTableHead-root .MuiTableCell-root {
+  background-color: #d6d9df;
+  color: #000000;
+  font-weight: 600;
+}
+
+.MuiTableBody-root .MuiTableCell-root {
+  color: #000000;
+  border-bottom-color: #bdc2c7;
+}
+
+/* Badge */
+.MuiBadge-badge {
+  background-color: #3d766d;
+  color: #ffffff;
+}
+
+/* Linear Progress */
+.MuiLinearProgress-root {
+  background-color: #d6d9df;
+}
+
+.MuiLinearProgress-bar {
+  background-color: #3d766d;
+}
+
+/* Toggle Button */
+.MuiToggleButton-root.Mui-selected {
+  background-color: #3d766d;
+  color: #ffffff;
+}
+
+.MuiToggleButton-root.Mui-selected:hover {
+  background-color: #2d5c54;
+}
+
+/* Pagination */
+.MuiPaginationItem-root {
+  color: #000000;
+}
+
+.MuiPaginationItem-root.Mui-selected {
+  background-color: #3d766d;
+  color: #ffffff;
+}
+
+/* Avatar */
+.MuiAvatar-root {
+  background-color: #3d766d;
+  color: #ffffff;
+}
+
+/* Breadcrumbs */
+.MuiBreadcrumbs-root {
+  color: #8f9192;
+}
+
+.MuiBreadcrumbs-root a {
+  color: #3d766d;
+}
+
+/* Accordion */
+.MuiAccordion-root {
+  background-color: #ffffff;
+  border: 1px solid #bdc2c7;
+}
+
+.MuiAccordionSummary-root .MuiTypography-root {
+  color: #000000;
+}
+
+.MuiAccordionDetails-root .MuiTypography-root {
+  color: #8f9192;
+}
+
+/* Rating */
+.MuiRating-root {
+  color: #ffc107;
+}
+
+/* Switch */
+.MuiSwitch-switchBase.Mui-checked {
+  color: #3d766d;
+}
+
+.MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
+  background-color: #3d766d;
+}
+
+/* Speed Dial */
+.MuiSpeedDialAction-staticTooltipLabel {
+  background-color: #1e293b;
+  color: #ffffff;
+}
+
+/* Skeleton */
+.MuiSkeleton-root {
+  background-color: #d6d9df;
+}
