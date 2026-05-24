@@ -22,6 +22,8 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
   const [scanning, setScanning] = useState(false);
   const [cameraPermission, setCameraPermission] = useState(null);
   const [requestingCamera, setRequestingCamera] = useState(false);
+  const [lastScannedCode, setLastScannedCode] = useState(null);
+  const [lastScanTime, setLastScanTime] = useState(0);
   const html5QrCodeRef = useRef(null);
   const scannerContainerId = "qr-reader-container";
 
@@ -49,6 +51,8 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
       setScanning(false);
       setError(null);
       setRequestingCamera(false);
+      setLastScannedCode(null);
+      setLastScanTime(0);
     }
   }, [open]);
 
@@ -57,18 +61,15 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
     setError(null);
     
     try {
-      // Demander explicitement l'accès à la caméra
       const stream = await navigator.mediaDevices.getUserMedia({ 
         video: { facingMode: "environment" } 
       });
       
-      // Arrêter le stream temporairement
       stream.getTracks().forEach(track => track.stop());
       
       setCameraPermission(true);
       setHasCamera(true);
       
-      // Démarrer le scanner après avoir obtenu la permission
       setTimeout(() => {
         startScanner();
       }, 500);
@@ -100,7 +101,6 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
       setError(null);
       setScanning(true);
       
-      // Nettoyer l'ancien scanner
       if (html5QrCodeRef.current) {
         try {
           await html5QrCodeRef.current.stop();
@@ -110,13 +110,11 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
         html5QrCodeRef.current = null;
       }
       
-      // Nettoyer le conteneur
       const container = document.getElementById(scannerContainerId);
       if (container) {
         container.innerHTML = '';
       }
       
-      // Créer un nouveau scanner
       html5QrCodeRef.current = new Html5Qrcode(scannerContainerId);
       
       const config = {
@@ -155,41 +153,63 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
   const onScanSuccess = async (decodedText) => {
     if (loading) return;
     
+    const now = Date.now();
+    // Éviter les scans multiples du même code dans les 2 secondes
+    if (lastScannedCode === decodedText && now - lastScanTime < 2000) {
+      console.log("Scan ignoré - code déjà scanné récemment:", decodedText);
+      return;
+    }
+    
+    setLastScannedCode(decodedText);
+    setLastScanTime(now);
+    
+    console.log("QR Code scanné - Valeur brute:", decodedText);
+    
     await stopScanner();
     setLoading(true);
     
     try {
-      let articleId = decodedText;
+      let articleId = null;
       
-      // Chercher l'article par code-barres ou ID
-      let response;
-      try {
-        response = await api.get(`articles/?code_barre=${decodedText}`);
-      } catch (e) {
-        response = { data: [] };
-      }
-      
-      if (response.data && response.data.length > 0) {
-        articleId = response.data[0].id_article;
-      } else if (!isNaN(parseInt(decodedText))) {
+      // Essayer de trouver l'article par ID directement
+      if (!isNaN(parseInt(decodedText)) && decodedText.trim() !== "") {
         articleId = parseInt(decodedText);
+        console.log("Tentative avec ID direct:", articleId);
+        
         try {
           await api.get(`articles/${articleId}/`);
+          console.log("Article trouvé avec ID:", articleId);
         } catch (e) {
+          console.log("ID non trouvé, essai par code barre");
           articleId = null;
         }
-      } else {
-        articleId = null;
+      }
+      
+      // Si pas trouvé par ID, chercher par code barre
+      if (!articleId) {
+        try {
+          const response = await api.get(`articles/?code_barre=${decodedText}`);
+          if (response.data && response.data.length > 0) {
+            articleId = response.data[0].id_article;
+            console.log("Article trouvé par code barre:", articleId);
+          }
+        } catch (e) {
+          console.log("Recherche par code barre échouée");
+        }
       }
       
       if (articleId) {
-        onArticleFound(articleId);
+        console.log("Redirection vers l'article ID:", articleId);
         onClose();
+        onArticleFound(articleId);
       } else {
-        setError('Article non trouvé');
+        setError(`Article non trouvé pour le code: "${decodedText}"`);
         setTimeout(() => {
           setError(null);
           setScanning(false);
+          if (cameraPermission === true) {
+            startScanner();
+          }
         }, 2000);
       }
     } catch (err) {
@@ -198,6 +218,9 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
       setTimeout(() => {
         setError(null);
         setScanning(false);
+        if (cameraPermission === true) {
+          startScanner();
+        }
       }, 2000);
     } finally {
       setLoading(false);
@@ -206,7 +229,6 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
 
   const onScanError = (error) => {
     console.warn('Scan error:', error);
-    // Ne pas afficher d'erreur pour les erreurs normales de scan
   };
 
   const handleManualSearch = async () => {
@@ -214,31 +236,29 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
     
     setLoading(true);
     try {
-      let articleId = manualCode;
+      let articleId = null;
       
-      let response;
-      try {
-        response = await api.get(`articles/?code_barre=${manualCode}`);
-      } catch (e) {
-        response = { data: [] };
-      }
-      
-      if (response.data && response.data.length > 0) {
-        articleId = response.data[0].id_article;
-      } else if (!isNaN(parseInt(manualCode))) {
+      if (!isNaN(parseInt(manualCode)) && manualCode.trim() !== "") {
         articleId = parseInt(manualCode);
         try {
           await api.get(`articles/${articleId}/`);
         } catch (e) {
           articleId = null;
         }
-      } else {
-        articleId = null;
+      }
+      
+      if (!articleId) {
+        try {
+          const response = await api.get(`articles/?code_barre=${manualCode}`);
+          if (response.data && response.data.length > 0) {
+            articleId = response.data[0].id_article;
+          }
+        } catch (e) {}
       }
       
       if (articleId) {
-        onArticleFound(articleId);
         onClose();
+        onArticleFound(articleId);
       } else {
         setError('Article non trouvé');
         setTimeout(() => setError(null), 2000);
@@ -252,7 +272,6 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
     }
   };
 
-  // Message pour appareil non mobile
   const renderNoCameraMessage = () => (
     <Box textAlign="center" py={4}>
       <WarningIcon sx={{ fontSize: 80, color: colors.orangeAccent[500], mb: 2 }} />
@@ -277,7 +296,6 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
     </Box>
   );
 
-  // Message pour demander l'accès à la caméra (état initial)
   const renderRequestCamera = () => (
     <Box textAlign="center" py={4}>
       <CameraAltIcon sx={{ fontSize: 80, color: colors.blueAccent[500], mb: 2 }} />
@@ -305,7 +323,6 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
     </Box>
   );
 
-  // Message pour permission refusée
   const renderPermissionDenied = () => (
     <Box textAlign="center" py={4}>
       <WarningIcon sx={{ fontSize: 80, color: colors.redAccent[500], mb: 2 }} />
@@ -363,16 +380,12 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
           </Box>
         ) : (
           <>
-            {/* Vérification du matériel */}
             {!isMobile && renderNoCameraMessage()}
             
-            {/* Si mobile - demande d'abord la permission */}
             {isMobile && cameraPermission === null && renderRequestCamera()}
             
-            {/* Si permission refusée */}
             {isMobile && cameraPermission === false && renderPermissionDenied()}
             
-            {/* Scanner actif (permission accordée) */}
             {isMobile && cameraPermission === true && (
               <>
                 <Box 
@@ -401,7 +414,6 @@ const QRScanner = ({ open, onClose, onArticleFound }) => {
               </>
             )}
             
-            {/* Recherche manuelle (toujours disponible) */}
             <Box sx={{ mt: 3, pt: 2, borderTop: `1px solid ${colors.primary[500]}` }}>
               <Typography variant="caption" sx={{ color: colors.grey[300], display: 'block', mb: 1 }}>
                 Ou saisissez manuellement le code :

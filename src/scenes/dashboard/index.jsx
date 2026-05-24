@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Button,
@@ -21,13 +21,9 @@ import ArrowCircleDownOutlinedIcon from "@mui/icons-material/ArrowCircleDownOutl
 import ArrowCircleUpOutlinedIcon from "@mui/icons-material/ArrowCircleUpOutlined";
 import GppMaybeOutlinedIcon from "@mui/icons-material/GppMaybeOutlined";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
-import TrendingUpIcon from "@mui/icons-material/TrendingUp";
-import TrendingDownIcon from "@mui/icons-material/TrendingDown";
-import InventoryIcon from "@mui/icons-material/Inventory";
 import SpeedIcon from "@mui/icons-material/Speed";
 import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import WarningIcon from "@mui/icons-material/Warning";
+import InventoryIcon from "@mui/icons-material/Inventory";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import Header from "../../components/Header";
@@ -58,260 +54,24 @@ const generateReport = (stats, kpis, chartData, lineData, barData) => {
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>Rapport Analytique du Stock - ${currentDate}</title>
       <style>
-        * {
-          margin: 0;
-          padding: 0;
-          box-sizing: border-box;
-        }
-        
-        body {
-          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          padding: 40px 20px;
-        }
-        
-        .container {
-          max-width: 1200px;
-          margin: 0 auto;
-          background: white;
-          border-radius: 20px;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-          overflow: hidden;
-        }
-        
-        .header {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          padding: 40px;
-          text-align: center;
-        }
-        
-        .header h1 {
-          font-size: 32px;
-          margin-bottom: 10px;
-        }
-        
-        .header p {
-          font-size: 14px;
-          opacity: 0.9;
-        }
-        
-        .content {
-          padding: 40px;
-        }
-        
-        .section {
-          margin-bottom: 40px;
-        }
-        
-        .section-title {
-          font-size: 24px;
-          color: #333;
-          margin-bottom: 20px;
-          padding-bottom: 10px;
-          border-bottom: 3px solid #667eea;
-        }
-        
-        .stats-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-          gap: 20px;
-          margin-bottom: 30px;
-        }
-        
-        .stat-card {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          padding: 25px;
-          border-radius: 15px;
-          text-align: center;
-          box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-          transition: transform 0.3s;
-        }
-        
-        .stat-card:hover {
-          transform: translateY(-5px);
-        }
-        
-        .stat-value {
-          font-size: 36px;
-          font-weight: bold;
-          margin-bottom: 10px;
-        }
-        
-        .stat-label {
-          font-size: 14px;
-          opacity: 0.9;
-        }
-        
-        .kpi-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-          gap: 15px;
-          margin-bottom: 30px;
-        }
-        
-        .kpi-card {
-          background: #f8f9fa;
-          padding: 20px;
-          border-radius: 10px;
-          text-align: center;
-          border-left: 4px solid #667eea;
-        }
-        
-        .kpi-value {
-          font-size: 28px;
-          font-weight: bold;
-          color: #667eea;
-          margin-bottom: 5px;
-        }
-        
-        .kpi-label {
-          font-size: 12px;
-          color: #666;
-        }
-        
-        .indicators-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-          gap: 15px;
-          margin-bottom: 30px;
-        }
-        
-        .indicator-card {
-          padding: 20px;
-          border-radius: 10px;
-          text-align: center;
-        }
-        
-        .indicator-critical {
-          background: #fee;
-          border: 1px solid #fcc;
-        }
-        
-        .indicator-warning {
-          background: #fff3e0;
-          border: 1px solid #ffe0b3;
-        }
-        
-        .indicator-value {
-          font-size: 32px;
-          font-weight: bold;
-          margin-bottom: 5px;
-        }
-        
-        .chart-container {
-          background: #f8f9fa;
-          padding: 20px;
-          border-radius: 10px;
-          margin-bottom: 20px;
-        }
-        
-        .chart-title {
-          font-size: 18px;
-          font-weight: bold;
-          margin-bottom: 15px;
-          color: #333;
-        }
-        
-        .activity-list {
-          background: #f8f9fa;
-          border-radius: 10px;
-          padding: 20px;
-        }
-        
-        .activity-item {
-          padding: 15px;
-          border-bottom: 1px solid #e0e0e0;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-        
-        .activity-item:last-child {
-          border-bottom: none;
-        }
-        
-        .activity-name {
-          font-weight: 500;
-          color: #333;
-        }
-        
-        .activity-type {
-          font-size: 12px;
-          color: #667eea;
-        }
-        
-        .activity-date {
-          font-size: 12px;
-          color: #999;
-        }
-        
-        .table-container {
-          overflow-x: auto;
-        }
-        
-        table {
-          width: 100%;
-          border-collapse: collapse;
-          background: #f8f9fa;
-          border-radius: 10px;
-          overflow: hidden;
-        }
-        
-        th {
-          background: #667eea;
-          color: white;
-          padding: 12px;
-          text-align: left;
-          font-weight: 600;
-        }
-        
-        td {
-          padding: 12px;
-          border-bottom: 1px solid #e0e0e0;
-        }
-        
-        .footer {
-          background: #f8f9fa;
-          padding: 20px;
-          text-align: center;
-          color: #666;
-          font-size: 12px;
-        }
-        
-        .badge {
-          display: inline-block;
-          padding: 4px 12px;
-          border-radius: 20px;
-          font-size: 11px;
-          font-weight: bold;
-        }
-        
-        .badge-positive {
-          background: #d4edda;
-          color: #155724;
-        }
-        
-        .badge-negative {
-          background: #f8d7da;
-          color: #721c24;
-        }
-        
-        .badge-neutral {
-          background: #e2e3e5;
-          color: #383d41;
-        }
-        
-        @media print {
-          body {
-            background: white;
-            padding: 0;
-          }
-          .container {
-            box-shadow: none;
-          }
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; text-align: center; }
+        .header h1 { font-size: 32px; margin-bottom: 10px; }
+        .content { padding: 40px; }
+        .section { margin-bottom: 40px; }
+        .section-title { font-size: 24px; color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #667eea; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 15px; text-align: center; }
+        .stat-value { font-size: 36px; font-weight: bold; margin-bottom: 10px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .kpi-card { background: #f8f9fa; padding: 20px; border-radius: 10px; text-align: center; border-left: 4px solid #667eea; }
+        .kpi-value { font-size: 28px; font-weight: bold; color: #667eea; }
+        table { width: 100%; border-collapse: collapse; background: #f8f9fa; border-radius: 10px; overflow: hidden; }
+        th { background: #667eea; color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #e0e0e0; }
+        .footer { background: #f8f9fa; padding: 20px; text-align: center; color: #666; font-size: 12px; }
       </style>
     </head>
     <body>
@@ -320,231 +80,32 @@ const generateReport = (stats, kpis, chartData, lineData, barData) => {
           <h1>Rapport Analytique du Stock</h1>
           <p>Généré le ${currentDate}</p>
         </div>
-        
         <div class="content">
-          <!-- Section 1: Vue d'ensemble -->
           <div class="section">
             <h2 class="section-title">Vue d'ensemble</h2>
             <div class="stats-grid">
-              <div class="stat-card">
-                <div class="stat-value">${stats.totalArticles.toLocaleString()}</div>
-                <div class="stat-label">Articles en Stock</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-value">${stats.totalEntrees.toLocaleString()}</div>
-                <div class="stat-label">Réceptions (Mois)</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-value">${stats.totalSorties.toLocaleString()}</div>
-                <div class="stat-label">Sorties (Mois)</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-value">${stats.activeAlerts}</div>
-                <div class="stat-label">Alertes Actives</div>
-              </div>
+              <div class="stat-card"><div class="stat-value">${stats.totalArticles?.toLocaleString() || 0}</div><div>Articles en Stock</div></div>
+              <div class="stat-card"><div class="stat-value">${stats.totalEntrees?.toLocaleString() || 0}</div><div>Réceptions (Mois)</div></div>
+              <div class="stat-card"><div class="stat-value">${stats.totalSorties?.toLocaleString() || 0}</div><div>Sorties (Mois)</div></div>
+              <div class="stat-card"><div class="stat-value">${stats.activeAlerts || 0}</div><div>Alertes Actives</div></div>
             </div>
           </div>
-          
-          <!-- Section 2: Indicateurs clés de performance -->
           <div class="section">
-            <h2 class="section-title">Indicateurs clés de performance</h2>
+            <h2 class="section-title">Indicateurs clés</h2>
             <div class="kpi-grid">
-              <div class="kpi-card">
-                <div class="kpi-value">${kpis.stockTurnoverRate}x</div>
-                <div class="kpi-label">Rotation du Stock</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-value">${kpis.averageStockValue.toLocaleString()} DH</div>
-                <div class="kpi-label">Valeur moyenne par article</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-value">${kpis.monthsOfStock} mois</div>
-                <div class="kpi-label">Autonomie du stock</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-value">${kpis.efficiency}%</div>
-                <div class="kpi-label">Efficacité du stock</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-value">${kpis.monthlyGrowth >= 0 ? `+${kpis.monthlyGrowth}` : kpis.monthlyGrowth}%</div>
-                <div class="kpi-label">Croissance mensuelle</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-value">${stats.totalStockValue.toLocaleString()} DH</div>
-                <div class="kpi-label">Valeur totale du stock</div>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Section 3: Indicateurs critiques -->
-          <div class="section">
-            <h2 class="section-title">Indicateurs critiques</h2>
-            <div class="indicators-grid">
-              <div class="indicator-card indicator-critical">
-                <div class="indicator-value" style="color: #dc3545;">${kpis.outOfStockArticles}</div>
-                <div style="color: #666;">Articles en rupture</div>
-              </div>
-              <div class="indicator-card indicator-warning">
-                <div class="indicator-value" style="color: #ff9800;">${kpis.criticalArticles}</div>
-                <div style="color: #666;">Stock critique</div>
-              </div>
-              <div class="indicator-card indicator-warning">
-                <div class="indicator-value" style="color: #ffc107;">${kpis.expiringArticles}</div>
-                <div style="color: #666;">Expire bientôt</div>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Section 4: Mouvements mensuels -->
-          <div class="section">
-            <h2 class="section-title">Mouvements mensuels</h2>
-            <div class="chart-container">
-              <div class="chart-title">Évolution des entrées et sorties</div>
-              <table>
-                <thead>
-                  <tr><th>Mois</th><th>Entrées</th><th>Sorties</th></tr>
-                </thead>
-                <tbody>
-                  ${lineData.months.map((month, idx) => `
-                    <tr>
-                      <td>${month}</td>
-                      <td>${lineData.entrees[idx]}</td>
-                      <td>${lineData.sorties[idx]}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          
-          <!-- Section 5: Stockage par zone -->
-          <div class="section">
-            <h2 class="section-title">Capacités de stockage par zone</h2>
-            <div class="chart-container">
-              <div class="chart-title">Utilisation des zones de stockage</div>
-              <table>
-                <thead>
-                  <tr><th>Zone</th><th>Utilisé</th><th>Disponible</th><th>Taux d'utilisation</th></tr>
-                </thead>
-                <tbody>
-                  ${barData.zones.map((zone, idx) => {
-                    const total = barData.used[idx] + barData.available[idx];
-                    const percent = total > 0 ? Math.round((barData.used[idx] / total) * 100) : 0;
-                    return `
-                      <tr>
-                        <td>${zone}</td>
-                        <td>${barData.used[idx]}</td>
-                        <td>${barData.available[idx]}</td>
-                        <td>
-                          <div style="background: #e0e0e0; border-radius: 10px; overflow: hidden;">
-                            <div style="background: #667eea; width: ${percent}%; height: 20px; border-radius: 10px; text-align: center; color: white; font-size: 11px; line-height: 20px;">${percent}%</div>
-                          </div>
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          
-          <!-- Section 6: Top articles -->
-          <div class="section">
-            <h2 class="section-title">Top articles</h2>
-            <div class="activity-list">
-              ${chartData.topArticles.length === 0 ? '<p>Aucune donnée disponible</p>' : `
-                <table>
-                  <thead>
-                    <tr><th>Article</th><th>Famille</th><th>Mouvements</th></tr>
-                  </thead>
-                  <tbody>
-                    ${chartData.topArticles.slice(0, 10).map(article => `
-                      <tr>
-                        <td><strong>${article.name || 'N/A'}</strong></td>
-                        <td>${article.famille || 'N/A'}</td>
-                        <td><span class="badge badge-positive">${article.count || 0} mouvements</span></td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              `}
-            </div>
-          </div>
-          
-          <!-- Section 7: Activités récentes -->
-          <div class="section">
-            <h2 class="section-title">Activités récentes</h2>
-            <div class="activity-list">
-              <h3 style="margin-bottom: 15px; color: #28a745;"> Entrées récentes</h3>
-              ${chartData.recentActivity?.entrees?.length === 0 ? '<p>Aucune entrée récente</p>' : `
-                ${chartData.recentActivity?.entrees?.slice(0, 5).map(activity => `
-                  <div class="activity-item">
-                    <div>
-                      <div class="activity-name">${activity.article || 'Article inconnu'}</div>
-                      <div class="activity-type">${activity.type || 'N/A'}</div>
-                    </div>
-                    <div class="activity-date">${activity.date || 'N/A'}</div>
-                  </div>
-                `).join('')}
-              `}
-              
-              <h3 style="margin: 20px 0 15px; color: #dc3545;"> Sorties récentes</h3>
-              ${chartData.recentActivity?.sorties?.length === 0 ? '<p>Aucune sortie récente</p>' : `
-                ${chartData.recentActivity?.sorties?.slice(0, 5).map(activity => `
-                  <div class="activity-item">
-                    <div>
-                      <div class="activity-name">${activity.article || 'Article inconnu'}</div>
-                      <div class="activity-type">${activity.type || 'N/A'}</div>
-                    </div>
-                    <div class="activity-date">${activity.date || 'N/A'}</div>
-                  </div>
-                `).join('')}
-              `}
-            </div>
-          </div>
-          
-          <!-- Section 8: Résumé exécutif -->
-          <div class="section">
-            <h2 class="section-title"> Résumé exécutif</h2>
-            <div class="chart-container">
-              <div style="line-height: 1.8;">
-                <p><strong> Points positifs :</strong></p>
-                <ul style="margin-left: 20px; margin-bottom: 15px;">
-                  <li>Valeur totale du stock : ${stats.totalStockValue.toLocaleString()} DH</li>
-                  <li>Rotation du stock : ${kpis.stockTurnoverRate}x par an</li>
-                  <li>Efficacité globale : ${kpis.efficiency}%</li>
-                </ul>
-                
-                <p><strong> Points d'attention :</strong></p>
-                <ul style="margin-left: 20px; margin-bottom: 15px;">
-                  <li>${kpis.outOfStockArticles} articles en rupture de stock</li>
-                  <li>${kpis.criticalArticles} articles avec stock critique</li>
-                  <li>${kpis.expiringArticles} articles proches de la date de péremption</li>
-                  <li>${stats.activeAlerts} alertes actives nécessitant une attention immédiate</li>
-                </ul>
-                
-                <p><strong> Recommandations :</strong></p>
-                <ul style="margin-left: 20px;">
-                  <li>Priorité sur le réapprovisionnement des ${kpis.outOfStockArticles} articles en rupture</li>
-                  <li>Revue des seuils de sécurité pour les articles critiques</li>
-                  <li>Plan de gestion pour les articles expirant dans les 30 jours</li>
-                  <li>Optimisation des zones de stockage pour améliorer l'efficacité</li>
-                </ul>
-              </div>
+              <div class="kpi-card"><div class="kpi-value">${kpis.stockTurnoverRate || 0}x</div><div>Rotation Stock</div></div>
+              <div class="kpi-card"><div class="kpi-value">${(kpis.averageStockValue || 0).toLocaleString()} DH</div><div>Valeur moyenne/article</div></div>
+              <div class="kpi-card"><div class="kpi-value">${kpis.monthsOfStock || 0} mois</div><div>Autonomie stock</div></div>
+              <div class="kpi-card"><div class="kpi-value">${kpis.efficiency || 0}%</div><div>Efficacité stock</div></div>
             </div>
           </div>
         </div>
-        
-        <div class="footer">
-          <p>Rapport généré automatiquement depuis le système de gestion de stock</p>
-          <p>© ${new Date().getFullYear()} - Dashboard Analytique</p>
-        </div>
+        <div class="footer"><p>Rapport généré automatiquement - ${new Date().getFullYear()}</p></div>
       </div>
     </body>
     </html>
   `;
   
-  // Create blob and download
   const blob = new Blob([reportHTML], { type: 'text/html' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -595,22 +156,81 @@ const Dashboard = () => {
 
   const navigate = useNavigate();
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [activityTab, setActivityTab] = useState("entrees");
+  const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const handleArticleFound = (articleId) => {
     navigate(`/articles/${articleId}`);
   };
 
-  const [activityTab, setActivityTab] = useState("entrees");
-  const [loading, setLoading] = useState(true);
-
   const handleActivityTabChange = (event, newTab) => {
     if (newTab !== null) setActivityTab(newTab);
   };
 
-  const fetchAllData = async () => {
+  const handleRefresh = () => {
+    setRefreshKey(prev => prev + 1);
+  };
+
+  const calculateKPIs = (articlesData, statsData, monthlyInternal, monthlyExternal) => {
+    const totalStockValue = statsData?.total_stock_value || 0;
+    const totalArticles = statsData?.total_articles || articlesData?.length || 1;
+    
+    const totalMouvements = (monthlyInternal || 0) + (monthlyExternal || 0);
+    const avgMonthlyMovements = totalMouvements / 2 || 1;
+    
+    // Rotation du stock = (Mouvements annuels) / Nombre d'articles
+    const annualMovements = avgMonthlyMovements * 12;
+    const stockTurnoverRate = totalArticles > 0 ? (annualMovements / totalArticles) : 0;
+    
+    // Valeur moyenne par article
+    const averageStockValue = totalArticles > 0 ? totalStockValue / totalArticles : 0;
+    
+    // Autonomie du stock (mois)
+    const monthsOfStock = avgMonthlyMovements > 0 ? totalStockValue / avgMonthlyMovements : 0;
+    
+    // Croissance mensuelle
+    const monthlyGrowth = monthlyInternal > 0 ? ((monthlyInternal - monthlyExternal) / monthlyInternal * 100) : 0;
+    
+    // Efficacité du stock
+    const criticalArticles = articlesData?.filter(a => {
+      const qty = a.quantite_stock || a.quantite_stock_actuel || 0;
+      const seuil = a.seuil_securite || 0;
+      return qty < seuil && qty > 0;
+    }).length || 0;
+    
+    const outOfStockArticles = articlesData?.filter(a => {
+      const qty = a.quantite_stock || a.quantite_stock_actuel || 0;
+      return qty <= 0;
+    }).length || 0;
+    
+    const efficiency = totalArticles > 0 ? ((totalArticles - criticalArticles - outOfStockArticles) / totalArticles * 100) : 0;
+    
+    // Articles proches de la date de péremption
+    const expiringArticles = articlesData?.filter(a => {
+      if (!a.date_peremption) return false;
+      const daysLeft = Math.ceil((new Date(a.date_peremption) - new Date()) / (1000 * 60 * 60 * 24));
+      return daysLeft <= 30 && daysLeft > 0;
+    }).length || 0;
+    
+    return {
+      totalArticles,
+      totalStockValue,
+      stockTurnoverRate: stockTurnoverRate.toFixed(2),
+      averageStockValue: Math.round(averageStockValue),
+      monthsOfStock: monthsOfStock.toFixed(1),
+      monthlyGrowth: monthlyGrowth.toFixed(1),
+      efficiency: Math.round(efficiency),
+      criticalArticles,
+      outOfStockArticles,
+      expiringArticles,
+    };
+  };
+
+  const fetchAllData = useCallback(async () => {
     try {
       setLoading(true);
-      setStats((prev) => ({ ...prev, error: null }));
+      setStats(prev => ({ ...prev, error: null }));
 
       let statsData = {};
       let articlesData = [];
@@ -619,14 +239,20 @@ const Dashboard = () => {
       let storageCapacityData = [];
       let topArticlesData = [];
       let recentActivityData = { entrees: [], sorties: [] };
+      let monthlyInternal = 0;
+      let monthlyExternal = 0;
 
+      // Récupérer les statistiques
       try {
         const res = await api.get("dashboard/stats/");
         statsData = res.data || {};
+        monthlyInternal = statsData.monthly_internal || 0;
+        monthlyExternal = statsData.monthly_external || 0;
       } catch (e) {
         console.warn("Stats endpoint failed:", e);
       }
 
+      // Récupérer les articles
       try {
         const res = await api.get("articles/");
         articlesData = safeArray(res.data);
@@ -634,6 +260,7 @@ const Dashboard = () => {
         console.warn("Articles endpoint failed:", e);
       }
 
+      // Récupérer les alertes
       try {
         const res = await api.get("articles/alerts/");
         alertsData = safeArray(res.data);
@@ -641,6 +268,7 @@ const Dashboard = () => {
         console.warn("Alerts endpoint failed:", e);
       }
 
+      // Récupérer les mouvements mensuels
       try {
         const res = await api.get("charts/monthly-movements/");
         monthlyMovementsData = safeArray(res.data);
@@ -648,6 +276,7 @@ const Dashboard = () => {
         console.warn("Monthly movements endpoint failed:", e);
       }
 
+      // Récupérer les capacités de stockage
       try {
         const res = await api.get("charts/storage-capacity/");
         storageCapacityData = safeArray(res.data);
@@ -655,6 +284,7 @@ const Dashboard = () => {
         console.warn("Storage capacity endpoint failed:", e);
       }
 
+      // Récupérer les top articles
       try {
         const res = await api.get("charts/top-articles/");
         topArticlesData = safeArray(res.data);
@@ -662,6 +292,7 @@ const Dashboard = () => {
         console.warn("Top articles endpoint failed:", e);
       }
 
+      // Récupérer les activités récentes
       try {
         const res = await api.get("charts/recent-activity/");
         recentActivityData = res.data || { entrees: [], sorties: [] };
@@ -669,79 +300,68 @@ const Dashboard = () => {
         console.warn("Recent activity endpoint failed:", e);
       }
 
-      const activeAlerts = alertsData.filter((alert) => alert.priorite_alerte === 1).length;
+      // Calculer les alertes actives
+      const activeAlerts = alertsData.filter(alert => alert.priorite_alerte === 1).length;
 
-      const criticalArticles = articlesData.filter((a) => {
-        const qty = a.quantite_stock || a.quantite_stock_actuel || 0;
-        const seuil = a.seuil_securite || 0;
-        return qty < seuil && qty > 0;
-      }).length;
+      // Calculer les KPIs
+      const calculatedKPIs = calculateKPIs(articlesData, statsData, monthlyInternal, monthlyExternal);
 
-      const outOfStockArticles = articlesData.filter((a) => {
-        const qty = a.quantite_stock || a.quantite_stock_actuel || 0;
-        return qty <= 0;
-      }).length;
-
-      const expiringArticles = articlesData.filter((a) => {
-        if (!a.date_peremption) return false;
-        const daysLeft = Math.ceil((new Date(a.date_peremption) - new Date()) / (1000 * 60 * 60 * 24));
-        return daysLeft <= 30 && daysLeft > 0;
-      }).length;
-
-      const totalStockValue = statsData.total_stock_value || 0;
-      const totalArticles = statsData.total_articles || articlesData.length;
-      const monthlyInternal = statsData.monthly_internal || 0;
-      const monthlyExternal = statsData.monthly_external || 0;
-
-      const avgMonthlyMovements = (monthlyInternal + monthlyExternal) / 2 || 1;
-      const stockTurnoverRate = totalStockValue > 0 ? (avgMonthlyMovements * 12) / totalStockValue : 0;
-      const averageStockValue = totalArticles > 0 ? totalStockValue / totalArticles : 0;
-      const monthsOfStock = avgMonthlyMovements > 0 ? totalStockValue / avgMonthlyMovements : 0;
-      const monthlyGrowth = monthlyInternal > 0 ? ((monthlyInternal - monthlyExternal) / monthlyInternal) * 100 : 0;
-      const efficiency = totalArticles > 0 ? ((totalArticles - criticalArticles - outOfStockArticles) / totalArticles) * 100 : 0;
-
+      // Mettre à jour les KPIs
       setKpis({
-        stockTurnoverRate: stockTurnoverRate.toFixed(2),
-        averageStockValue: Math.round(averageStockValue),
-        monthsOfStock: monthsOfStock.toFixed(1),
-        criticalArticles,
-        outOfStockArticles,
-        expiringArticles,
-        monthlyGrowth: monthlyGrowth.toFixed(1),
-        efficiency: Math.round(efficiency),
+        stockTurnoverRate: calculatedKPIs.stockTurnoverRate,
+        averageStockValue: calculatedKPIs.averageStockValue,
+        monthsOfStock: calculatedKPIs.monthsOfStock,
+        criticalArticles: calculatedKPIs.criticalArticles,
+        outOfStockArticles: calculatedKPIs.outOfStockArticles,
+        expiringArticles: calculatedKPIs.expiringArticles,
+        monthlyGrowth: calculatedKPIs.monthlyGrowth,
+        efficiency: calculatedKPIs.efficiency,
       });
 
+      // Mettre à jour les stats
       setStats({
-        totalArticles: totalArticles,
+        totalArticles: calculatedKPIs.totalArticles,
         totalEntrees: monthlyInternal,
         totalSorties: monthlyExternal,
         activeAlerts: activeAlerts,
-        totalStockValue: totalStockValue,
+        totalStockValue: calculatedKPIs.totalStockValue,
         loading: false,
         error: null,
       });
 
+      // Mettre à jour les données des graphiques
       setChartData({
         monthlyMovements: monthlyMovementsData,
         storageCapacity: storageCapacityData,
         topArticles: topArticlesData,
         recentActivity: recentActivityData,
       });
+      
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
-      setStats((prev) => ({
+      setStats(prev => ({
         ...prev,
         loading: false,
-        error: "Failed to load dashboard data. Please refresh the page.",
+        error: "Impossible de charger les données. Veuillez rafraîchir la page.",
       }));
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
+  // Effet pour charger les données au montage et quand refreshKey change
   useEffect(() => {
     fetchAllData();
-  }, []);
+  }, [fetchAllData, refreshKey]);
+
+  // Effet pour rafraîchir automatiquement toutes les 30 secondes
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchAllData();
+    }, 30000); // Rafraîchit toutes les 30 secondes
+    
+    return () => clearInterval(interval);
+  }, [fetchAllData]);
 
   const getLineChartData = () => {
     const movements = chartData.monthlyMovements || [];
@@ -778,8 +398,9 @@ const Dashboard = () => {
   const lineData = getLineChartData();
   const barData = getBarChartData();
 
-  const currentActivities =
-    activityTab === "entrees" ? chartData.recentActivity?.entrees || [] : chartData.recentActivity?.sorties || [];
+  const currentActivities = activityTab === "entrees" 
+    ? (chartData.recentActivity?.entrees || []) 
+    : (chartData.recentActivity?.sorties || []);
 
   const getActivityIcon = (type) => {
     if (activityTab === "entrees") {
@@ -801,7 +422,7 @@ const Dashboard = () => {
     return (
       <Box m="20px" display="flex" justifyContent="center" alignItems="center" height="80vh">
         <CircularProgress />
-        <Typography variant="h5" sx={{ mt: 2 }}>
+        <Typography variant="h5" sx={{ ml: 2 }}>
           Chargement du dashboard...
         </Typography>
       </Box>
@@ -810,19 +431,11 @@ const Dashboard = () => {
 
   if (stats.error) {
     return (
-      <Box
-        m="20px"
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        height="80vh"
-        flexDirection="column"
-      >
-        <WarningIcon sx={{ fontSize: 60, color: colors.redAccent[500], mb: 2 }} />
-        <Typography variant="h5" color="error">
+      <Box m="20px" display="flex" justifyContent="center" alignItems="center" height="80vh" flexDirection="column">
+        <Typography variant="h5" color="error" sx={{ mb: 2 }}>
           {stats.error}
         </Typography>
-        <Button variant="contained" onClick={fetchAllData} startIcon={<RefreshIcon />} sx={{ mt: 3 }}>
+        <Button variant="contained" onClick={handleRefresh} startIcon={<RefreshIcon />}>
           Réessayer
         </Button>
       </Box>
@@ -842,8 +455,6 @@ const Dashboard = () => {
               fontSize: "14px",
               fontWeight: "bold",
               padding: "10px 20px",
-              boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-              '&:hover': { boxShadow: '0 6px 10px rgba(0, 0, 0, 0.15)' }
             }}
             startIcon={<QrCodeScannerIcon />}
             onClick={() => setScannerOpen(true)}
@@ -858,150 +469,88 @@ const Dashboard = () => {
               fontSize: "14px",
               fontWeight: "bold",
               padding: "10px 20px",
-              boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-              "&:hover": { boxShadow: "0 6px 10px rgba(0, 0, 0, 0.15)" },
             }}
           >
             <DownloadOutlinedIcon sx={{ mr: "10px" }} />
             Exporter Rapport
           </Button>
-          <IconButton onClick={fetchAllData}>
+          <IconButton onClick={handleRefresh}>
             <RefreshIcon />
           </IconButton>
         </Box>
       </Box>
 
-      {/* Main Stats Cards - Clean design without circles */}
+      {/* Main Stats Cards */}
       <Grid container spacing={3} mb="30px">
         <Grid item xs={12} sm={6} md={3}>
-          <Paper
-            sx={{
-              p: 3,
-              bgcolor: colors.primary[400],
-              borderRadius: 2,
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-              transition: "transform 0.2s",
-              "&:hover": { transform: "translateY(-4px)" },
-            }}
-          >
+          <Paper sx={{ p: 3, bgcolor: colors.primary[400], borderRadius: 2 }}>
             <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-              <Typography variant="subtitle2" sx={{ color: colors.grey[200], fontWeight: 500 }}>
+              <Typography variant="subtitle2" sx={{ color: colors.grey[200] }}>
                 ARTICLES EN STOCK
               </Typography>
               <InboxOutlinedIcon sx={{ color: colors.greenAccent[500], fontSize: 32 }} />
             </Box>
             <Typography variant="h2" sx={{ color: colors.grey[100], fontWeight: "bold", mb: 1 }}>
-              {stats.totalArticles.toLocaleString()}
+              {stats.totalArticles?.toLocaleString() || '0'}
             </Typography>
-            <Box display="flex" alignItems="center" gap={1}>
-              <Chip label="+Actif" size="small" sx={{ bgcolor: colors.greenAccent[500], color: "#fff" }} />
-            </Box>
           </Paper>
         </Grid>
 
         <Grid item xs={12} sm={6} md={3}>
-          <Paper
-            sx={{
-              p: 3,
-              bgcolor: colors.primary[400],
-              borderRadius: 2,
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-              transition: "transform 0.2s",
-              "&:hover": { transform: "translateY(-4px)" },
-            }}
-          >
+          <Paper sx={{ p: 3, bgcolor: colors.primary[400], borderRadius: 2 }}>
             <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-              <Typography variant="subtitle2" sx={{ color: colors.grey[200], fontWeight: 500 }}>
+              <Typography variant="subtitle2" sx={{ color: colors.grey[200] }}>
                 RÉCEPTIONS (MOIS)
               </Typography>
               <ArrowCircleDownOutlinedIcon sx={{ color: colors.greenAccent[500], fontSize: 32 }} />
             </Box>
             <Typography variant="h2" sx={{ color: colors.grey[100], fontWeight: "bold", mb: 1 }}>
-              {stats.totalEntrees.toLocaleString()}
+              {stats.totalEntrees?.toLocaleString() || '0'}
             </Typography>
-            <Box display="flex" alignItems="center" gap={1}>
-              <Chip label="+Ce mois" size="small" sx={{ bgcolor: colors.greenAccent[500], color: "#fff" }} />
-            </Box>
           </Paper>
         </Grid>
 
         <Grid item xs={12} sm={6} md={3}>
-          <Paper
-            sx={{
-              p: 3,
-              bgcolor: colors.primary[400],
-              borderRadius: 2,
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-              transition: "transform 0.2s",
-              "&:hover": { transform: "translateY(-4px)" },
-            }}
-          >
+          <Paper sx={{ p: 3, bgcolor: colors.primary[400], borderRadius: 2 }}>
             <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-              <Typography variant="subtitle2" sx={{ color: colors.grey[200], fontWeight: 500 }}>
+              <Typography variant="subtitle2" sx={{ color: colors.grey[200] }}>
                 SORTIES (MOIS)
               </Typography>
               <ArrowCircleUpOutlinedIcon sx={{ color: colors.greenAccent[500], fontSize: 32 }} />
             </Box>
             <Typography variant="h2" sx={{ color: colors.grey[100], fontWeight: "bold", mb: 1 }}>
-              {stats.totalSorties.toLocaleString()}
+              {stats.totalSorties?.toLocaleString() || '0'}
             </Typography>
-            <Box display="flex" alignItems="center" gap={1}>
-              <Chip label="+Ce mois" size="small" sx={{ bgcolor: colors.greenAccent[500], color: "#fff" }} />
-            </Box>
           </Paper>
         </Grid>
 
         <Grid item xs={12} sm={6} md={3}>
-          <Paper
-            sx={{
-              p: 3,
-              bgcolor: colors.primary[400],
-              borderRadius: 2,
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-              transition: "transform 0.2s",
-              "&:hover": { transform: "translateY(-4px)" },
-            }}
-          >
+          <Paper sx={{ p: 3, bgcolor: colors.primary[400], borderRadius: 2 }}>
             <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-              <Typography variant="subtitle2" sx={{ color: colors.grey[200], fontWeight: 500 }}>
+              <Typography variant="subtitle2" sx={{ color: colors.grey[200] }}>
                 ALERTES ACTIVES
               </Typography>
-              <GppMaybeOutlinedIcon
-                sx={{
-                  color: stats.activeAlerts > 0 ? colors.redAccent[500] : colors.greenAccent[500],
-                  fontSize: 32,
-                }}
-              />
+              <GppMaybeOutlinedIcon sx={{ 
+                color: (stats.activeAlerts || 0) > 0 ? colors.redAccent[500] : colors.greenAccent[500], 
+                fontSize: 32 
+              }} />
             </Box>
-            <Typography variant="h2" sx={{ color: colors.grey[100], fontWeight: "bold", mb: 1 }}>
-              {stats.activeAlerts.toLocaleString()}
+            <Typography variant="h2" sx={{ 
+              color: (stats.activeAlerts || 0) > 0 ? colors.redAccent[500] : colors.greenAccent[500], 
+              fontWeight: "bold", 
+              mb: 1 
+            }}>
+              {stats.activeAlerts?.toLocaleString() || '0'}
             </Typography>
-            <Box display="flex" alignItems="center" gap={1}>
-              <Chip
-                label={stats.activeAlerts > 0 ? "Critique" : "OK"}
-                size="small"
-                sx={{
-                  bgcolor: stats.activeAlerts > 0 ? colors.redAccent[500] : colors.greenAccent[500],
-                  color: "#fff",
-                }}
-              />
-            </Box>
           </Paper>
         </Grid>
       </Grid>
 
-      {/* KPI Cards - Only show for Responsable and Audit */}
+      {/* KPI Cards */}
       {(isResponsable || isAudit) && (
         <Grid container spacing={3} mb="30px">
           <Grid item xs={12} sm={6} md={3}>
-            <Card
-              sx={{
-                bgcolor: colors.primary[400],
-                boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
-                transition: "transform 0.2s",
-                "&:hover": { transform: "translateY(-4px)" },
-              }}
-            >
+            <Card sx={{ bgcolor: colors.primary[400] }}>
               <CardContent>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                   <Box>
@@ -1009,7 +558,7 @@ const Dashboard = () => {
                       Rotation Stock
                     </Typography>
                     <Typography variant="h4" fontWeight="bold" sx={{ color: colors.greenAccent[500] }}>
-                      {kpis.stockTurnoverRate}x
+                      {kpis.stockTurnoverRate || '0.00'}x
                     </Typography>
                     <Typography variant="caption" sx={{ color: colors.grey[200] }}>
                       Taux de rotation annuel
@@ -1022,15 +571,9 @@ const Dashboard = () => {
               </CardContent>
             </Card>
           </Grid>
+          
           <Grid item xs={12} sm={6} md={3}>
-            <Card
-              sx={{
-                bgcolor: colors.primary[400],
-                boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
-                transition: "transform 0.2s",
-                "&:hover": { transform: "translateY(-4px)" },
-              }}
-            >
+            <Card sx={{ bgcolor: colors.primary[400] }}>
               <CardContent>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                   <Box>
@@ -1038,7 +581,7 @@ const Dashboard = () => {
                       Valeur Moyenne/Article
                     </Typography>
                     <Typography variant="h4" fontWeight="bold" sx={{ color: colors.blueAccent[500] }}>
-                      {kpis.averageStockValue.toLocaleString()} DH
+                      {(kpis.averageStockValue || 0).toLocaleString()} DH
                     </Typography>
                     <Typography variant="caption" sx={{ color: colors.grey[200] }}>
                       Par article en stock
@@ -1051,15 +594,9 @@ const Dashboard = () => {
               </CardContent>
             </Card>
           </Grid>
+          
           <Grid item xs={12} sm={6} md={3}>
-            <Card
-              sx={{
-                bgcolor: colors.primary[400],
-                boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
-                transition: "transform 0.2s",
-                "&:hover": { transform: "translateY(-4px)" },
-              }}
-            >
+            <Card sx={{ bgcolor: colors.primary[400] }}>
               <CardContent>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                   <Box>
@@ -1067,7 +604,7 @@ const Dashboard = () => {
                       Autonomie Stock
                     </Typography>
                     <Typography variant="h4" fontWeight="bold" sx={{ color: colors.orangeAccent[500] }}>
-                      {kpis.monthsOfStock} mois
+                      {kpis.monthsOfStock || '0'} mois
                     </Typography>
                     <Typography variant="caption" sx={{ color: colors.grey[200] }}>
                       Couverture estimée
@@ -1080,39 +617,23 @@ const Dashboard = () => {
               </CardContent>
             </Card>
           </Grid>
+          
           <Grid item xs={12} sm={6} md={3}>
-            <Card
-              sx={{
-                bgcolor: colors.primary[400],
-                boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
-                transition: "transform 0.2s",
-                "&:hover": { transform: "translateY(-4px)" },
-              }}
-            >
+            <Card sx={{ bgcolor: colors.primary[400] }}>
               <CardContent>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                   <Box>
                     <Typography variant="subtitle2" sx={{ color: colors.grey[200] }}>
                       Efficacité Stock
                     </Typography>
-                    <Typography
-                      variant="h4"
-                      fontWeight="bold"
-                      sx={{
-                        color: kpis.efficiency > 70 ? colors.greenAccent[500] : colors.orangeAccent[500],
-                      }}
-                    >
-                      {kpis.efficiency}%
+                    <Typography variant="h4" fontWeight="bold" sx={{ color: kpis.efficiency > 70 ? colors.greenAccent[500] : colors.orangeAccent[500] }}>
+                      {kpis.efficiency || 0}%
                     </Typography>
                     <Typography variant="caption" sx={{ color: colors.grey[200] }}>
                       Taux de disponibilité
                     </Typography>
                   </Box>
-                  <Avatar
-                    sx={{
-                      bgcolor: kpis.efficiency > 70 ? colors.greenAccent[500] : colors.orangeAccent[500],
-                    }}
-                  >
+                  <Avatar sx={{ bgcolor: kpis.efficiency > 70 ? colors.greenAccent[500] : colors.orangeAccent[500] }}>
                     <CheckCircleIcon />
                   </Avatar>
                 </Box>
@@ -1125,98 +646,56 @@ const Dashboard = () => {
       {/* Critical Indicators */}
       <Grid container spacing={3} mb="30px">
         <Grid item xs={12} sm={6} md={3}>
-          <Paper
-            sx={{
-              p: 3,
-              textAlign: "center",
-              bgcolor: colors.primary[400],
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-            }}
-          >
+          <Paper sx={{ p: 3, textAlign: "center", bgcolor: colors.primary[400] }}>
             <Typography variant="h3" sx={{ color: colors.redAccent[500], fontWeight: "bold" }}>
-              {kpis.outOfStockArticles}
+              {kpis.outOfStockArticles || 0}
             </Typography>
-            <Typography variant="body2" sx={{ color: colors.grey[100], fontWeight: "500" }}>
+            <Typography variant="body2" sx={{ color: colors.grey[100] }}>
               Articles en rupture
             </Typography>
           </Paper>
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <Paper
-            sx={{
-              p: 3,
-              textAlign: "center",
-              bgcolor: colors.primary[400],
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-            }}
-          >
+          <Paper sx={{ p: 3, textAlign: "center", bgcolor: colors.primary[400] }}>
             <Typography variant="h3" sx={{ color: colors.orangeAccent[500], fontWeight: "bold" }}>
-              {kpis.criticalArticles}
+              {kpis.criticalArticles || 0}
             </Typography>
-            <Typography variant="body2" sx={{ color: colors.grey[100], fontWeight: "500" }}>
+            <Typography variant="body2" sx={{ color: colors.grey[100] }}>
               Stock critique
             </Typography>
           </Paper>
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <Paper
-            sx={{
-              p: 3,
-              textAlign: "center",
-              bgcolor: colors.primary[400],
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-            }}
-          >
+          <Paper sx={{ p: 3, textAlign: "center", bgcolor: colors.primary[400] }}>
             <Typography variant="h3" sx={{ color: colors.secondary[500], fontWeight: "bold" }}>
-              {kpis.expiringArticles}
+              {kpis.expiringArticles || 0}
             </Typography>
-            <Typography variant="body2" sx={{ color: colors.grey[100], fontWeight: "500" }}>
+            <Typography variant="body2" sx={{ color: colors.grey[100] }}>
               Expire bientôt
             </Typography>
           </Paper>
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <Paper
-            sx={{
-              p: 3,
-              textAlign: "center",
-              bgcolor: colors.primary[400],
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-            }}
-          >
-            <Typography
-              variant="h3"
-              sx={{
-                color: kpis.monthlyGrowth >= 0 ? colors.greenAccent[500] : colors.redAccent[500],
-                fontWeight: "bold",
-              }}
-            >
+          <Paper sx={{ p: 3, textAlign: "center", bgcolor: colors.primary[400] }}>
+            <Typography variant="h3" sx={{ color: kpis.monthlyGrowth >= 0 ? colors.greenAccent[500] : colors.redAccent[500], fontWeight: "bold" }}>
               {kpis.monthlyGrowth >= 0 ? `+${kpis.monthlyGrowth}` : kpis.monthlyGrowth}%
             </Typography>
-            <Typography variant="body2" sx={{ color: colors.grey[100], fontWeight: "500" }}>
+            <Typography variant="body2" sx={{ color: colors.grey[100] }}>
               Croissance mensuelle
             </Typography>
           </Paper>
         </Grid>
       </Grid>
 
-      {/* Charts and Activity Section */}
+      {/* Charts Section */}
       <Grid container spacing={3}>
-        {/* Line Chart */}
         <Grid item xs={12} md={8}>
-          <Paper
-            sx={{
-              p: 2,
-              bgcolor: colors.primary[400],
-              borderRadius: 2,
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-            }}
-          >
-            <Typography variant="h5" fontWeight="600" sx={{ color: colors.grey[100], mb: 2 }}>
+          <Paper sx={{ p: 2, bgcolor: colors.primary[400] }}>
+            <Typography variant="h5" sx={{ color: colors.grey[100], mb: 2 }}>
               Mouvements Mensuels
             </Typography>
             <Typography variant="h3" fontWeight="bold" sx={{ color: colors.greenAccent[500], mb: 2 }}>
-              {stats.totalStockValue.toLocaleString()} DH
+              {(stats.totalStockValue || 0).toLocaleString()} DH
             </Typography>
             <Box height="300px">
               <LineChart isDashboard={true} data={lineData} />
@@ -1224,23 +703,11 @@ const Dashboard = () => {
           </Paper>
         </Grid>
 
-        {/* Recent Activity */}
         <Grid item xs={12} md={4}>
-          <Paper
-            sx={{
-              p: 2,
-              bgcolor: colors.primary[400],
-              borderRadius: 2,
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-              height: "100%",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <Typography variant="h5" fontWeight="600" sx={{ color: colors.grey[100], mb: 2 }}>
+          <Paper sx={{ p: 2, bgcolor: colors.primary[400], height: "100%", display: "flex", flexDirection: "column" }}>
+            <Typography variant="h5" sx={{ color: colors.grey[100], mb: 2 }}>
               Activités Récentes
             </Typography>
-
             <Box display="flex" justifyContent="center" mb={2}>
               <ToggleButtonGroup value={activityTab} exclusive onChange={handleActivityTabChange}>
                 <ToggleButton value="entrees" sx={{ color: colors.grey[100] }}>
@@ -1253,7 +720,6 @@ const Dashboard = () => {
                 </ToggleButton>
               </ToggleButtonGroup>
             </Box>
-
             <Box sx={{ flex: 1, overflow: "auto" }}>
               {currentActivities.length === 0 ? (
                 <Box p="20px" textAlign="center">
@@ -1290,17 +756,9 @@ const Dashboard = () => {
           </Paper>
         </Grid>
 
-        {/* Bar Chart */}
         <Grid item xs={12} md={8}>
-          <Paper
-            sx={{
-              p: 2,
-              bgcolor: colors.primary[400],
-              borderRadius: 2,
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-            }}
-          >
-            <Typography variant="h5" fontWeight="600" sx={{ color: colors.grey[100], mb: 2 }}>
+          <Paper sx={{ p: 2, bgcolor: colors.primary[400] }}>
+            <Typography variant="h5" sx={{ color: colors.grey[100], mb: 2 }}>
               Capacités de Stockage par Zone
             </Typography>
             <Box height="300px">
@@ -1309,18 +767,10 @@ const Dashboard = () => {
           </Paper>
         </Grid>
 
-        {/* Top Articles */}
         {(isResponsable || isMagasinier) && (
           <Grid item xs={12} md={4}>
-            <Paper
-              sx={{
-                p: 2,
-                bgcolor: colors.primary[400],
-                borderRadius: 2,
-                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-              }}
-            >
-              <Typography variant="h5" fontWeight="600" sx={{ color: colors.grey[100], mb: 2 }}>
+            <Paper sx={{ p: 2, bgcolor: colors.primary[400] }}>
+              <Typography variant="h5" sx={{ color: colors.grey[100], mb: 2 }}>
                 Top Articles
               </Typography>
               {chartData.topArticles.length === 0 ? (
@@ -1348,7 +798,7 @@ const Dashboard = () => {
                     <Chip
                       label={`${article.count || 0} mouvements`}
                       size="small"
-                      sx={{ bgcolor: colors.blueAccent[500], color: "#fff", fontWeight: "bold" }}
+                      sx={{ bgcolor: colors.blueAccent[500], color: "#fff" }}
                     />
                   </Box>
                 ))
@@ -1356,31 +806,8 @@ const Dashboard = () => {
             </Paper>
           </Grid>
         )}
-
-        {/* Audit Section */}
-        {isAudit && (
-          <Grid item xs={12} md={4}>
-            <Paper
-              sx={{
-                p: 2,
-                bgcolor: colors.primary[400],
-                borderRadius: 2,
-                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-              }}
-            >
-              <Typography variant="h5" fontWeight="600" sx={{ color: colors.grey[100], mb: 2 }}>
-                Audit - Derniers comptages
-              </Typography>
-              <Box p="20px" textAlign="center">
-                <Typography sx={{ color: colors.grey[300] }}>Section réservée à l'audit</Typography>
-                <Typography variant="caption" sx={{ color: colors.grey[400] }}>
-                  Historique des inventaires et écarts
-                </Typography>
-              </Box>
-            </Paper>
-          </Grid>
-        )}
       </Grid>
+      
       <QRScanner 
         open={scannerOpen} 
         onClose={() => setScannerOpen(false)} 

@@ -1,4 +1,4 @@
-import { Box, Typography, useTheme, Grid, Paper, Button, IconButton, Tooltip, Chip, Alert, Snackbar, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, TextField, MenuItem } from "@mui/material";
+import { Box, Typography, useTheme, Grid, Paper, Button, IconButton, Tooltip, Chip, Alert, Snackbar, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, TextField, MenuItem, FormControl, InputLabel, Select } from "@mui/material";
 import { tokens } from "../../theme";
 import { useEffect, useState } from "react";
 import Header from "../../components/Header";
@@ -9,6 +9,7 @@ import TrendingDownIcon from "@mui/icons-material/TrendingDown";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
+import WarningIcon from "@mui/icons-material/Warning";
 import api from "../../data/api";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer } from 'recharts';
 
@@ -24,9 +25,25 @@ const Planification = () => {
   const [formData, setFormData] = useState({
     article: '',
     quantite_reelle: '',
+    raison_ecart: '',
+    commentaire_raison: '',
     notes: ''
   });
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
+
+  // Options pour les raisons d'écart
+  const raisonEcartOptions = [
+    { value: 'erreur_saisie', label: ' Erreur de saisie', icon: '' },
+    { value: 'perte_inventaire', label: ' Perte inventoriée', icon: '' },
+    { value: 'casse', label: ' Casse / Détérioration', icon: '' },
+    { value: 'vol', label: ' Vol / Disparition', icon: '' },
+    { value: 'etiquetage', label: ' Erreur d\'étiquetage', icon: '' },
+    { value: 'reception_non_enregistree', label: ' Réception non enregistrée', icon: '' },
+    { value: 'sortie_non_enregistree', label: ' Sortie non enregistrée', icon: '' },
+    { value: 'defaut_emballage', label: ' Défaut d\'emballage', icon: '' },
+    { value: 'retour_client', label: ' Retour client non comptabilisé', icon: '' },
+    { value: 'autre', label: ' Autre', icon: '' },
+  ];
 
   useEffect(() => {
     fetchData();
@@ -42,7 +59,6 @@ const Planification = () => {
       setArticles(articlesRes.data || []);
       
       const inventairesData = inventairesRes.data || [];
-      // Ajouter le nom de l'article à chaque inventaire
       const processedInventaires = inventairesData.map(inv => {
         const article = articlesRes.data.find(a => a.id_article === inv.article);
         return {
@@ -75,6 +91,8 @@ const Planification = () => {
       setFormData({
         article: inventaire.article,
         quantite_reelle: inventaire.quantite_reelle,
+        raison_ecart: inventaire.raison_ecart || '',
+        commentaire_raison: inventaire.commentaire_raison || '',
         notes: inventaire.notes || ''
       });
     } else if (article) {
@@ -83,6 +101,8 @@ const Planification = () => {
       setFormData({
         article: article.id_article,
         quantite_reelle: '',
+        raison_ecart: '',
+        commentaire_raison: '',
         notes: ''
       });
     } else {
@@ -91,6 +111,8 @@ const Planification = () => {
       setFormData({
         article: '',
         quantite_reelle: '',
+        raison_ecart: '',
+        commentaire_raison: '',
         notes: ''
       });
     }
@@ -115,18 +137,31 @@ const Planification = () => {
       ...formData,
       article: articleId,
       quantite_reelle: '',
+      raison_ecart: '',
+      commentaire_raison: ''
     });
   };
 
-  
+  const getRaisonLabel = (value) => {
+    const option = raisonEcartOptions.find(opt => opt.value === value);
+    return option ? option.label : value;
+  };
+
   const handleSubmit = async () => {
     try {
+      const quantiteReelle = parseInt(formData.quantite_reelle);
+      const quantiteTheorique = selectedArticle?.quantite_stock_actuel?.() || selectedArticle?.quantite_stock || 0;
+      const ecart = quantiteReelle - quantiteTheorique;
+      
       const data = {
         article: parseInt(formData.article),
-        quantite_reelle: parseInt(formData.quantite_reelle),
+        quantite_reelle: quantiteReelle,
+        quantite_theorique: quantiteTheorique,
+        ecart: ecart,
+        raison_ecart: formData.raison_ecart || null,
+        commentaire_raison: formData.commentaire_raison || null,
         notes: formData.notes,
         statut: 'valide'
-        // NE PAS envoyer responsable ici
       };
       
       console.log('Données envoyées:', data);
@@ -277,6 +312,7 @@ const Planification = () => {
               <th style={{ padding: '12px', textAlign: 'center', color: '#fff' }}>Stock Théorique</th>
               <th style={{ padding: '12px', textAlign: 'center', color: '#fff' }}>Stock Réel</th>
               <th style={{ padding: '12px', textAlign: 'center', color: '#fff' }}>Écart</th>
+              <th style={{ padding: '12px', textAlign: 'center', color: '#fff' }}>Raison</th>
               <th style={{ padding: '12px', textAlign: 'center', color: '#fff' }}>Date</th>
               <th style={{ padding: '12px', textAlign: 'center', color: '#fff' }}>Actions</th>
             </tr>
@@ -284,7 +320,7 @@ const Planification = () => {
           <tbody>
             {inventaires.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ padding: '40px', textAlign: 'center', color: colors.grey[300] }}>
+                <td colSpan={7} style={{ padding: '40px', textAlign: 'center', color: colors.grey[300] }}>
                   Aucun inventaire enregistré
                 </td>
               </tr>
@@ -299,6 +335,25 @@ const Planification = () => {
                       {getEcartIcon(inv.ecart)}
                       {inv.ecart > 0 ? `+${inv.ecart}` : inv.ecart}
                     </Box>
+                  </td>
+                  <td style={{ padding: '12px', textAlign: 'center' }}>
+                    {inv.raison_ecart ? (
+                      <Tooltip title={inv.commentaire_raison || ''}>
+                        <Chip 
+                          icon={<WarningIcon />}
+                          label={getRaisonLabel(inv.raison_ecart)} 
+                          size="small"
+                          sx={{ 
+                            bgcolor: colors.orangeAccent[500], 
+                            color: '#fff',
+                            maxWidth: '200px',
+                            '& .MuiChip-label': { fontSize: '0.7rem' }
+                          }}
+                        />
+                      </Tooltip>
+                    ) : (
+                      <Typography variant="caption" sx={{ color: colors.grey[400] }}>Non spécifié</Typography>
+                    )}
                   </td>
                   <td style={{ padding: '12px', textAlign: 'center', color: colors.grey[100] }}>
                     {new Date(inv.date_inventaire).toLocaleDateString('fr-FR')}
@@ -372,11 +427,48 @@ const Planification = () => {
               helperText="Entrez la quantité comptée physiquement"
             />
 
+            {/* Champ Raison de l'écart - NOUVEAU */}
+            <FormControl fullWidth>
+              <InputLabel sx={{ color: colors.grey[200] }}>Raison de l'écart</InputLabel>
+              <Select
+                name="raison_ecart"
+                value={formData.raison_ecart}
+                onChange={handleInputChange}
+                label="Raison de l'écart"
+                sx={{ color: colors.grey[100] }}
+              >
+                <MenuItem value="">Sélectionner une raison</MenuItem>
+                {raisonEcartOptions.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    <Box display="flex" alignItems="center" gap={1}>
+                      <span>{option.icon}</span>
+                      <span>{option.label}</span>
+                    </Box>
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            {/* Commentaire supplémentaire - NOUVEAU */}
+            {formData.raison_ecart && (
+              <TextField
+                fullWidth
+                multiline
+                rows={2}
+                label="Commentaire supplémentaire (optionnel)"
+                name="commentaire_raison"
+                value={formData.commentaire_raison}
+                onChange={handleInputChange}
+                placeholder="Détaillez la raison de l'écart..."
+                sx={{ '& .MuiInputLabel-root': { color: colors.grey[200] }, '& .MuiOutlinedInput-root': { color: colors.grey[100] } }}
+              />
+            )}
+
             <TextField
               fullWidth
               multiline
               rows={2}
-              label="Notes (optionnel)"
+              label="Notes générales (optionnel)"
               name="notes"
               value={formData.notes}
               onChange={handleInputChange}

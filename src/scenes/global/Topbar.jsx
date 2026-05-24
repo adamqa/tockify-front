@@ -10,6 +10,7 @@ import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
+import PeopleIcon from "@mui/icons-material/People"; // ← Ajouté pour l'icône utilisateurs
 import api from "../../data/api";
 
 const Topbar = () => {
@@ -46,22 +47,26 @@ const Topbar = () => {
   };
 
   const fetchNotifications = async () => {
-  try {
-    const response = await fetch('/api/notifications/');
-    const data = await response.json();
-    
-    // FIX: Check if data is an array before using array methods
-    if (data && Array.isArray(data)) {
-      setNotifications(data.slice(0, 5).map());
-    } else {
-      console.warn('Notifications data is not an array:', data);
-      setNotifications([]); // Set empty array as fallback
+    try {
+      // Récupérer les alertes depuis l'API existante
+      const response = await api.get('articles/alerts/');
+      const alerts = response.data || [];
+      
+      // Filtrer les alertes critiques
+      const criticalAlerts = alerts.filter(a => a.priorite_alerte === 1);
+      
+      setNotifications(criticalAlerts.map(alert => ({
+        id: alert.id_article,
+        title: alert.nom_article,
+        message: `${alert.details_alerte || 'Stock critique'}`,
+        type: 'critical',
+        date: new Date().toLocaleDateString('fr-FR')
+      })));
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+      setNotifications([]);
     }
-  } catch (error) {
-    console.error('Error fetching notifications:', error);
-    setNotifications([]);
-  }
-};
+  };
 
   const handleMenuOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -122,16 +127,13 @@ const Topbar = () => {
     setSearchLoading(true);
     
     try {
-      // First try to search via API
       const response = await api.get(`articles/?search=${encodeURIComponent(query)}`);
       let results = response.data || [];
       
-      // If response has results property (paginated)
       if (results.results && Array.isArray(results.results)) {
         results = results.results;
       }
       
-      // If no results from API, filter from local cache or show message
       if (results.length === 0) {
         setSearchResults([]);
         setShowSearchResults(true);
@@ -174,6 +176,9 @@ const Topbar = () => {
   };
 
   const criticalCount = notifications.filter(n => n.type === 'critical').length;
+
+  // Vérifier si l'utilisateur est Responsable Magasin
+  const isResponsableMagasin = user?.role === 'Responsable_magasin';
 
   return (
     <Box
@@ -276,6 +281,31 @@ const Topbar = () => {
 
       {/* ICONS & USER MENU */}
       <Box display="flex" alignItems="center" gap={1}>
+        {/* 🔥 BOUTON GESTION UTILISATEURS - Visible uniquement pour Responsable Magasin */}
+        {isResponsableMagasin && (
+          <Tooltip title="Gestion des utilisateurs">
+            <Button
+              variant="outlined"
+              startIcon={<PeopleIcon />}
+              onClick={() => navigate('/gestion-utilisateurs')}
+              sx={{
+                borderColor: theme.palette.primary.main,
+                color: theme.palette.primary.main,
+                textTransform: 'none',
+                fontWeight: 500,
+                mr: 1,
+                borderRadius: 2,
+                '&:hover': {
+                  borderColor: theme.palette.primary.dark,
+                  backgroundColor: 'rgba(25, 118, 210, 0.04)',
+                },
+              }}
+            >
+              Utilisateurs
+            </Button>
+          </Tooltip>
+        )}
+
         {/* Notifications */}
         <Tooltip title="Notifications">
           <IconButton onClick={handleNotificationOpen} sx={{ color: theme.palette.text.primary }}>
@@ -356,7 +386,7 @@ const Topbar = () => {
             <ListItemText>Paramètres</ListItemText>
           </MenuItem>
           
-          <MenuItem onClick={() => { handleMenuClose(); navigate('/index'); }} sx={{ py: 1, transition: 'background 0.2s ease' }}>
+          <MenuItem onClick={() => { handleMenuClose(); navigate('/'); }} sx={{ py: 1, transition: 'background 0.2s ease' }}>
             <ListItemIcon>
               <DashboardOutlinedIcon fontSize="small" sx={{ color: theme.palette.text.primary }} />
             </ListItemIcon>

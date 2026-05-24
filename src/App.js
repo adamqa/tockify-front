@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { Login } from './components/login/Login';
 import { Register } from './components/login/Register';
 import { Logout } from './components/login/Logout';
+import GestionUtilisateurs from "./scenes/users";
 import Dash from './scenes/Dash';
 import Unauthorized from './components/Unauthorized';
 import Dashboard from './scenes/dashboard';
@@ -20,6 +21,7 @@ import Alerts from './scenes/alertes';
 import Sortie from './scenes/sortie';
 import Transfert from './scenes/transfert';
 import Mouvements from "./scenes/historique/";
+import Tracabilite from "./scenes/tracabilite";
 import Suppliers from './scenes/suppliers';
 import Forecasting from './scenes/forecasting';
 import Profile from './scenes/profile';
@@ -38,13 +40,19 @@ function App() {
         <Route path="/unauthorized" element={<Unauthorized />} />
         
         {/* Dashboard routes with role-based access control */}
+
         <Route path="/" element={<Dash />}>
           <Route path="index" element={
             <ProtectedRoute allowedRoles={['Responsable_magasin', 'magasinier', 'Responsable_Audit']}>
               <Dashboard />
             </ProtectedRoute>
           } />
-          
+          <Route path="/gestion-utilisateurs" element={
+            <ProtectedRoute allowedRoles={['Responsable_magasin']}>
+              <GestionUtilisateurs />
+            </ProtectedRoute>
+          } 
+        />
           <Route path="articles" element={
             <ProtectedRoute allowedRoles={['Responsable_magasin', 'magasinier', 'Responsable_Audit']}>
               <Articles />
@@ -112,6 +120,11 @@ function App() {
           <Route path="mouvements" element={
             <ProtectedRoute allowedRoles={['Responsable_magasin']}>
               <Mouvements />
+            </ProtectedRoute>
+          } />
+          <Route path="tracabilite" element={
+            <ProtectedRoute allowedRoles={['Responsable_magasin', 'Responsable_Audit']}>
+              <Tracabilite  />
             </ProtectedRoute>
           } />
           <Route path="reports" element={

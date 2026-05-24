@@ -5,20 +5,20 @@ import { Link } from "react-router-dom";
 import "react-pro-sidebar/dist/css/styles.css";
 import { tokens } from "../../theme";
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
-import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
+import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import InventoryOutlinedIcon from '@mui/icons-material/InventoryOutlined';
-import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
+import FmdGoodOutlinedIcon from '@mui/icons-material/FmdGoodOutlined';
 import ArrowCircleDownOutlinedIcon from '@mui/icons-material/ArrowCircleDownOutlined';
 import ArrowCircleUpOutlinedIcon from '@mui/icons-material/ArrowCircleUpOutlined';
-import FmdGoodOutlinedIcon from '@mui/icons-material/FmdGoodOutlined';
-import GppMaybeOutlinedIcon from '@mui/icons-material/GppMaybeOutlined';
-import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
-import TimelineOutlinedIcon from '@mui/icons-material/TimelineOutlined';
-import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
-import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
 import SwapHorizOutlinedIcon from '@mui/icons-material/SwapHorizOutlined';
+import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
+import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
+import TimelineOutlinedIcon from '@mui/icons-material/TimelineOutlined';
+import QrCodeScannerOutlinedIcon from '@mui/icons-material/QrCodeScannerOutlined';
+import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
+import TrendingUpOutlinedIcon from '@mui/icons-material/TrendingUpOutlined';
+import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import api from "../../data/api";
 
 const Item = ({ title, to, icon, selected, setSelected, visible }) => {
@@ -103,20 +103,21 @@ const Sidebar = () => {
   };
 
   // Define menu items with role-based visibility
-  const menuItems = [
+ const menuItems = [
     { title: "Tableau de bord", to: "/index", icon: <DashboardOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier', 'Responsable_Audit'] },
-    { title: "Articles", to: "/articles", icon: <InboxOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier', 'Responsable_Audit'] },
+    { title: "Articles", to: "/articles", icon: <ArticleOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier', 'Responsable_Audit'] },
     { title: "Lots", to: "/lots", icon: <InventoryOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier', 'Responsable_Audit'] },
-    { title: "Emplacements", to: "/emplacement", icon: <FmdGoodOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier', 'Responsable_Audit'] },
+    { title: "Emplacements", to: "/emplacement", icon: <FmdGoodOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier'] },
     { title: "Entrees Stock", to: "/entree", icon: <ArrowCircleDownOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier'] },
-    { title: "Sortie", to: "/sortie", icon: <LocalShippingIcon />, roles: ['Responsable_magasin', 'magasinier'] },
-    { title: "Transfert", to: "/transfert", icon: <SwapHorizIcon />, roles: ['Responsable_magasin', 'magasinier'] },    
-    { title: "Alertes", to: "/alertes", icon: <GppMaybeOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier', 'Responsable_Audit'] },
+    { title: "Sortie", to: "/sortie", icon: <ArrowCircleUpOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier'] },
+    { title: "Transfert", to: "/transfert", icon: <SwapHorizOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier'] },
+    { title: "Alertes", to: "/alertes", icon: <WarningAmberOutlinedIcon />, roles: ['Responsable_magasin', 'magasinier', 'Responsable_Audit'] },
     { title: "Inventaire", to: "/planification", icon: <CalendarMonthOutlinedIcon />, roles: ['Responsable_magasin', 'Responsable_Audit'] },
     { title: "Rapports", to: "/reports", icon: <InsertDriveFileOutlinedIcon />, roles: ['Responsable_magasin', 'Responsable_Audit'] },
-    { title: "Mouvements", to: "/mouvements", icon: <SwapHorizIcon />, roles: ['Responsable_magasin'] },
+    { title: "Mouvements", to: "/mouvements", icon: <TimelineOutlinedIcon />, roles: ['Responsable_magasin'] },
+    { title: "Tracabilite", to: "/tracabilite", icon: <QrCodeScannerOutlinedIcon />, roles: ['Responsable_magasin', 'Responsable_Audit'] },
     { title: "Fournisseurs", to: "/suppliers", icon: <LocalShippingOutlinedIcon />, roles: ['Responsable_magasin'] },
-    { title: "Forecasting", to: "/forecasting", icon: <TimelineOutlinedIcon />, roles: ['Responsable_magasin'] },
+    { title: "Forecasting", to: "/forecasting", icon: <TrendingUpOutlinedIcon />, roles: ['Responsable_magasin'] },
   ];
 
   return (
